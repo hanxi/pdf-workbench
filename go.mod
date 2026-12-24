@@ -3,7 +3,7 @@ module pdfworkbench
 go 1.27.4
 
 require (
-	github.com/bobyeoh/docx2pdf-go v0.3.0
+	github.com/hanxi/docx2pdf-go v0.0.0-20261222023422-6e2f81884c0a
 	github.com/emersion/go-message v0.18.2
 	github.com/go-odf/odf v0.11.0
 	github.com/go-richdoc/richdoc v0.7.0

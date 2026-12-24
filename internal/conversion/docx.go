@@ -11,7 +11,7 @@ import (
 	"io"
 	"strings"
 
-	docx "github.com/bobyeoh/docx2pdf-go"
+	docx "github.com/hanxi/docx2pdf-go"
 	"golang.org/x/image/font/sfnt"
 
 	"pdfworkbench/internal/document/failure"
