@@ -1,6 +1,6 @@
 name: PDF工作台
 id: org.pdfworkbench.app
-version: 0.2.5
+version: 0.2.6
 i18n:
   dir: locales
   source: zh-Hans

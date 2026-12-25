@@ -6,7 +6,7 @@ require (
 	github.com/emersion/go-message v0.18.2
 	github.com/go-odf/odf v0.11.0
 	github.com/go-richdoc/richdoc v0.7.0
-	github.com/hanxi/docx2pdf-go v0.1.5
+	github.com/hanxi/docx2pdf-go v0.1.6
 	github.com/klippa-app/go-pdfium v1.21.5
 	github.com/nsgo-dev/nsgo v0.5.0
 	github.com/pdfcpu/pdfcpu v0.16.4
