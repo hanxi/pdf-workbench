@@ -9,4 +9,11 @@ build:
   installers: false
   targets: [web, linux_x64, windows_x64, macos_arm64, android_arm64, ios]
 licenses:
-  allow: [pdfworkbench]
+  allow:
+    - pdfworkbench
+    # FreeType-Go and the scanx rasterizer. See NOTICE-FreeType.txt.
+    - github.com/BurntSushi/freetype-go
+    - github.com/golang/freetype
+    - github.com/srwiley/scanx
+    # docconvert includes the AR PL UKai font notice in LICENSE-ARPL-UKai.txt.
+    - github.com/hanxi/docconvert

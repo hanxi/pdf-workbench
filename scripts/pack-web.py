@@ -70,6 +70,7 @@ def worker_notices(modules):
         Path("internal/preview/LICENSE-PDFIUM.txt").read_text(encoding="utf-8"),
         "\nPDF Workbench Sans SC (derived from Noto Sans CJK SC)\n",
         Path("internal/document/fonts/OFL-NotoSansSC.txt").read_text(encoding="utf-8"),
+        "\n", Path("NOTICE-FreeType.txt").read_text(encoding="utf-8"),
         "\nOCR engine and language models\n",
         Path("internal/ocr/assets/LICENSE-OCR.txt").read_text(encoding="utf-8"),
     ]
