@@ -35,7 +35,7 @@ PDF工作台是一套开源、可自部署的本地 PDF 工具。在浏览器或
 | 文档信息 | 保留、设置或清空标题、作者、主题和关键词。 |
 | 图片转 PDF | 可分批添加 JPEG、PNG、WebP 和 TIFF，按队列顺序生成 PDF。 |
 | PDF 转图片 | 选择 JPEG、PNG 或 TIFF 和输出分辨率，单页保存图片，多页保存 ZIP。 |
-| 文档转 PDF | 通过统一入口或格式直达入口转换 DOCX、XLSX、PPTX、ODT、ODS、ODP、ODG、TXT、Markdown、HTML、RTF、EML 和 EPUB。 |
+| 文档转 PDF | 通过统一入口或格式直达入口转换 DOC、DOCX、XLS、XLSX、PPT、PPTX、OFD、ODT、ODS、ODP、ODG、TXT、Markdown、HTML、RTF、EML 和 EPUB。 |
 | PDF 转 Excel | 自动识别文字 PDF 和中英文扫描件的表格，可按页或框选。用「下一个待核对」定位低置信度单元格，核对后保存 XLSX。 |
 | 发票转 Excel | 批量选择发票 PDF，提取号码、日期、销售方、金额和可识别的明细；核对明细乘积、税额、价税合计和重复号码。未识别或计算不符的项目进入「待复核」工作表。 |
 | 搜索 PDF | 批量建立本机文字索引，搜索文字层与扫描件 OCR。空格表示同时包含，双引号搜索短语，`-词` 排除关键词；可选匹配任一词。结果按文件和页显示。 |

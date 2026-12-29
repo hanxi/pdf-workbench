@@ -15,6 +15,10 @@ func init() {
 	for id, title := range map[request.Tool]message{
 		request.ConvertToPDF: locales.ConvertToPdfTitle,
 		"pdf-converter":      locales.PdfConverterTitle,
+		"doc-to-pdf":         locales.DocToPdfTitle,
+		"xls-to-pdf":         locales.XlsToPdfTitle,
+		"ppt-to-pdf":         locales.PptToPdfTitle,
+		"ofd-to-pdf":         locales.OfdToPdfTitle,
 		"docx-to-pdf":        locales.DocxToPdfTitle,
 		"xlsx-to-pdf":        locales.XlsxToPdfTitle,
 		"txt-to-pdf":         locales.TxtToPdfTitle,

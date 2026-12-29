@@ -977,7 +977,7 @@
       "转换为PDF"
     ],
     "source": "https://tools.pdf24.org/zh/doc-to-pdf",
-    "status": "planned",
+    "status": "available",
     "capability": "import-to-pdf",
     "platformRequirement": "文件输入输出",
     "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
@@ -989,7 +989,7 @@
       "转换为PDF"
     ],
     "source": "https://tools.pdf24.org/zh/ppt-to-pdf",
-    "status": "planned",
+    "status": "available",
     "capability": "import-to-pdf",
     "platformRequirement": "文件输入输出",
     "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
@@ -1001,7 +1001,7 @@
       "转换为PDF"
     ],
     "source": "https://tools.pdf24.org/zh/xls-to-pdf",
-    "status": "planned",
+    "status": "available",
     "capability": "import-to-pdf",
     "platformRequirement": "文件输入输出",
     "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"
@@ -1145,7 +1145,7 @@
       "转换为PDF"
     ],
     "source": "https://tools.pdf24.org/zh/ofd-to-pdf",
-    "status": "planned",
+    "status": "available",
     "capability": "import-to-pdf",
     "platformRequirement": "文件输入输出",
     "acceptance": "转换含文字与图形的源格式样本，打开输出 PDF 核对版式。"

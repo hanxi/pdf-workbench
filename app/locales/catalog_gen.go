@@ -392,6 +392,10 @@ const (
 	textOcrNoResult
 	textConvertToPdfTitle
 	textPdfConverterTitle
+	textDocToPdfTitle
+	textXlsToPdfTitle
+	textPptToPdfTitle
+	textOfdToPdfTitle
 	textDocxToPdfTitle
 	textXlsxToPdfTitle
 	textTxtToPdfTitle
@@ -749,6 +753,10 @@ var keyOfText = [numTexts]string{
 	"ocrNoResult",
 	"convertToPdfTitle",
 	"pdfConverterTitle",
+	"docToPdfTitle",
+	"xlsToPdfTitle",
+	"pptToPdfTitle",
+	"ofdToPdfTitle",
 	"docxToPdfTitle",
 	"xlsxToPdfTitle",
 	"txtToPdfTitle",
@@ -1104,6 +1112,10 @@ var textsZhHans = i18n.NewTexts(""+
 	"目标页面没有识别出文字。"+
 	"转换为 PDF"+
 	"PDF 转换器"+
+	"DOC 转 PDF"+
+	"XLS 转 PDF"+
+	"PPT 转 PDF"+
+	"OFD 转 PDF"+
 	"DOCX 转 PDF"+
 	"XLSX 转 PDF"+
 	"TXT 转 PDF"+
@@ -1456,6 +1468,10 @@ var textsZhHans = i18n.NewTexts(""+
 		36,
 		13,
 		13,
+		11,
+		11,
+		11,
+		11,
 		12,
 		12,
 		11,
@@ -1811,6 +1827,10 @@ var textsEn = i18n.NewTexts(""+
 	"No text was recognized on the target pages."+
 	"Convert to PDF"+
 	"PDF Converter"+
+	"DOC to PDF"+
+	"XLS to PDF"+
+	"PPT to PDF"+
+	"OFD to PDF"+
 	"DOCX to PDF"+
 	"XLSX to PDF"+
 	"TXT to PDF"+
@@ -2163,6 +2183,10 @@ var textsEn = i18n.NewTexts(""+
 		43,
 		14,
 		13,
+		10,
+		10,
+		10,
+		10,
 		11,
 		11,
 		10,
@@ -4948,6 +4972,34 @@ func PdfConverterTitle(cx *core.Scope) string { return For(cx).PdfConverterTitle
 
 // PdfConverterTitle is the package's PdfConverterTitle in the language of msgs.
 func (msgs Messages) PdfConverterTitle() string { return msgs.text(textPdfConverterTitle) }
+
+// DocToPdfTitle says "DOC 转 PDF"
+// in the language the app shows under cx.
+func DocToPdfTitle(cx *core.Scope) string { return For(cx).DocToPdfTitle() }
+
+// DocToPdfTitle is the package's DocToPdfTitle in the language of msgs.
+func (msgs Messages) DocToPdfTitle() string { return msgs.text(textDocToPdfTitle) }
+
+// XlsToPdfTitle says "XLS 转 PDF"
+// in the language the app shows under cx.
+func XlsToPdfTitle(cx *core.Scope) string { return For(cx).XlsToPdfTitle() }
+
+// XlsToPdfTitle is the package's XlsToPdfTitle in the language of msgs.
+func (msgs Messages) XlsToPdfTitle() string { return msgs.text(textXlsToPdfTitle) }
+
+// PptToPdfTitle says "PPT 转 PDF"
+// in the language the app shows under cx.
+func PptToPdfTitle(cx *core.Scope) string { return For(cx).PptToPdfTitle() }
+
+// PptToPdfTitle is the package's PptToPdfTitle in the language of msgs.
+func (msgs Messages) PptToPdfTitle() string { return msgs.text(textPptToPdfTitle) }
+
+// OfdToPdfTitle says "OFD 转 PDF"
+// in the language the app shows under cx.
+func OfdToPdfTitle(cx *core.Scope) string { return For(cx).OfdToPdfTitle() }
+
+// OfdToPdfTitle is the package's OfdToPdfTitle in the language of msgs.
+func (msgs Messages) OfdToPdfTitle() string { return msgs.text(textOfdToPdfTitle) }
 
 // DocxToPdfTitle says "DOCX 转 PDF"
 // in the language the app shows under cx.

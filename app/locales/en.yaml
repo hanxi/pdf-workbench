@@ -290,6 +290,10 @@ ocrUnavailable: The bundled OCR resources could not be loaded.
 ocrNoResult: No text was recognized on the target pages.
 convertToPdfTitle: Convert to PDF
 pdfConverterTitle: PDF Converter
+docToPdfTitle: DOC to PDF
+xlsToPdfTitle: XLS to PDF
+pptToPdfTitle: PPT to PDF
+ofdToPdfTitle: OFD to PDF
 docxToPdfTitle: DOCX to PDF
 xlsxToPdfTitle: XLSX to PDF
 txtToPdfTitle: TXT to PDF

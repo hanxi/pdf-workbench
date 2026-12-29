@@ -4,6 +4,10 @@ package request
 type DocumentKind string
 
 const (
+	DOC      DocumentKind = "doc"
+	XLS      DocumentKind = "xls"
+	PPT      DocumentKind = "ppt"
+	OFD      DocumentKind = "ofd"
 	DOCX     DocumentKind = "docx"
 	XLSX     DocumentKind = "xlsx"
 	TXT      DocumentKind = "txt"
@@ -42,6 +46,14 @@ func (t Tool) Conversion() (DocumentKind, bool) {
 	switch t {
 	case ConvertToPDF, "pdf-converter":
 		return "", true
+	case "doc-to-pdf":
+		return DOC, true
+	case "xls-to-pdf":
+		return XLS, true
+	case "ppt-to-pdf":
+		return PPT, true
+	case "ofd-to-pdf":
+		return OFD, true
 	case "docx-to-pdf":
 		return DOCX, true
 	case "xlsx-to-pdf":

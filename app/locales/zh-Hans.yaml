@@ -290,6 +290,10 @@ ocrUnavailable: 无法加载随应用提供的 OCR 资源。
 ocrNoResult: 目标页面没有识别出文字。
 convertToPdfTitle: 转换为 PDF
 pdfConverterTitle: PDF 转换器
+docToPdfTitle: DOC 转 PDF
+xlsToPdfTitle: XLS 转 PDF
+pptToPdfTitle: PPT 转 PDF
+ofdToPdfTitle: OFD 转 PDF
 docxToPdfTitle: DOCX 转 PDF
 xlsxToPdfTitle: XLSX 转 PDF
 txtToPdfTitle: TXT 转 PDF

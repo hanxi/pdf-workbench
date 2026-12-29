@@ -11,6 +11,7 @@ import (
 	"image/jpeg"
 	"image/png"
 	"io"
+	"io/fs"
 	"os"
 	"slices"
 	"strings"
@@ -181,12 +182,83 @@ func TestConvertDocumentFormats(t *testing.T) {
 	}
 }
 
+func TestConvertLegacyOffice(t *testing.T) {
+	// Single-page Word, Excel and PowerPoint 97 files exported by LibreOffice.
+	samples, err := zip.OpenReader("testdata/legacy-office.zip")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer samples.Close()
+	for _, tc := range []struct {
+		file string
+		tool request.Tool
+		text string
+	}{
+		{"word.doc", "doc-to-pdf", "Word sample"},
+		{"cells.xls", "xls-to-pdf", "Excel"},
+		{"slide.ppt", "ppt-to-pdf", "Slide sample"},
+	} {
+		t.Run(tc.file, func(t *testing.T) {
+			input, err := fs.ReadFile(&samples.Reader, tc.file)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, tool := range []request.Tool{request.ConvertToPDF, tc.tool} {
+				out, result, err := importDocument(t, tool, "", "", input)
+				if err != nil {
+					t.Fatalf("%s: %v", tool, err)
+				}
+				if !slices.Contains(result.Warnings, request.LayoutChanged) {
+					t.Fatalf("%s: expected layout warning, got %v", tool, result.Warnings)
+				}
+				checkConvertedPDF(t, out, 1, tc.text)
+			}
+			if _, _, err := importDocument(t, "docx-to-pdf", tc.file, "", input); !errors.Is(err, failure.UnsupportedFormat) {
+				t.Fatalf("mismatched format: %v", err)
+			}
+		})
+	}
+}
+
+func TestConvertRawXLS(t *testing.T) {
+	// BIFF4 worksheet with a single label in A1, outside an OLE container.
+	input := []byte{
+		0x09, 0x04, 4, 0, 0, 0, 0x10, 0,
+		0x04, 0x02, 12, 0, 0, 0, 0, 0, 0, 0, 4, 0, 'C', 'e', 'l', 'l',
+		0x0a, 0, 0, 0,
+	}
+	out, _, err := importDocument(t, request.ConvertToPDF, "", "", input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkConvertedPDF(t, out, 1, "Cell")
+}
+
+func TestConvertOFD(t *testing.T) {
+	const ns = `xmlns:ofd="http://www.ofdspec.org/2016"`
+	input := zipFixture(t, map[string]string{
+		"OFD.xml":          `<ofd:OFD ` + ns + ` Version="1.0" DocType="OFD"><ofd:DocBody><ofd:DocInfo><ofd:DocID>test</ofd:DocID></ofd:DocInfo><ofd:DocRoot>Doc/Document.xml</ofd:DocRoot></ofd:DocBody></ofd:OFD>`,
+		"Doc/Document.xml": `<ofd:Document ` + ns + `><ofd:CommonData><ofd:MaxUnitID>4</ofd:MaxUnitID><ofd:PageArea><ofd:PhysicalBox>0 0 210 297</ofd:PhysicalBox></ofd:PageArea><ofd:PublicRes>Res.xml</ofd:PublicRes></ofd:CommonData><ofd:Pages><ofd:Page ID="1" BaseLoc="Page.xml"/></ofd:Pages></ofd:Document>`,
+		"Doc/Res.xml":      `<ofd:Res ` + ns + ` BaseLoc="Fonts"><ofd:Fonts><ofd:Font ID="3" FontName="Missing"/></ofd:Fonts></ofd:Res>`,
+		"Doc/Page.xml":     `<ofd:Page ` + ns + `><ofd:Content><ofd:Layer ID="2"><ofd:TextObject ID="4" Boundary="20 30 100 8" Font="3" Size="4"><ofd:TextCode X="0" Y="5">OFD 中文</ofd:TextCode></ofd:TextObject></ofd:Layer></ofd:Content></ofd:Page>`,
+	})
+	for _, tool := range []request.Tool{request.ConvertToPDF, "ofd-to-pdf"} {
+		out, _, err := importDocument(t, tool, "", "", input)
+		if err != nil {
+			t.Fatalf("%s: %v", tool, err)
+		}
+		checkConvertedPDF(t, out, 1, "OFD 中文")
+	}
+}
+
 func TestConvertDocumentMalformed(t *testing.T) {
 	for _, item := range []struct {
 		tool request.Tool
 		data string
 		err  error
 	}{
+		{"doc-to-pdf", "\xd0\xcf\x11\xe0 corrupt", failure.InvalidDocument},
+		{"ofd-to-pdf", "PK\x03\x04 corrupt", failure.InvalidDocument},
 		{"docx-to-pdf", "PK\x03\x04 corrupt", failure.InvalidDocument},
 		{"xlsx-to-pdf", "not a spreadsheet", failure.UnsupportedFormat},
 		{"txt-to-pdf", "\x00\x01\x00", failure.InvalidDocument},

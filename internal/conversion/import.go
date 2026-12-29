@@ -15,6 +15,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/hanxi/docconvert"
+	"github.com/richardlehane/mscfb"
 	"github.com/signintech/gopdf"
 	"golang.org/x/text/encoding/simplifiedchinese"
 	textunicode "golang.org/x/text/encoding/unicode"
@@ -30,6 +32,7 @@ const (
 )
 
 type Converter struct {
+	office   *docconvert.OfficeConverter
 	font     []byte
 	loadFont func() (*gopdf.FontContainer, error)
 }
@@ -38,7 +41,8 @@ type Converter struct {
 // The font bytes must remain immutable while the converter is in use.
 func New(font []byte) *Converter {
 	return &Converter{
-		font: font,
+		office: docconvert.NewOfficeConverter(font, ""),
+		font:   font,
 		loadFont: sync.OnceValues(func() (*gopdf.FontContainer, error) {
 			container := new(gopdf.FontContainer)
 			if err := container.AddTTFFontData("workbench", font); err != nil {
@@ -93,6 +97,29 @@ func (c *Converter) Generate(ctx context.Context, task request.Task, dst io.Writ
 	}
 	warnings := make(map[request.ConversionWarning]bool)
 	switch kind {
+	case request.OFD:
+		_, err = docconvert.ConvertOFDWithFallbackFont(ctx, reader, length, dst, c.font)
+	case request.DOC, request.XLS, request.PPT:
+		var notices []docconvert.OfficeWarning
+		notices, err = c.office.ConvertNamed(ctx, reader, length, dst, string(kind), options.Name)
+		switch {
+		case errors.Is(err, docconvert.ErrOfficeTooLarge), errors.Is(err, docconvert.ErrOfficeImageTooLarge):
+			return result, failure.DocumentTooLarge
+		case errors.Is(err, docconvert.ErrUnsupportedOffice):
+			return result, failure.UnsupportedFormat
+		}
+		for _, notice := range notices {
+			switch notice {
+			case docconvert.OfficeLayoutChanged, docconvert.OfficeMissingFonts:
+				warnings[request.LayoutChanged] = true
+			case docconvert.OfficeMissingFormulaResult:
+				warnings[request.MissingFormulaResult] = true
+			case docconvert.OfficeExternalImages:
+				warnings[request.ExternalImages] = true
+			case docconvert.OfficeMissingGlyphs:
+				warnings[request.MissingGlyphs] = true
+			}
+		}
 	case request.DOCX:
 		err = renderDOCX(ctx, reader, length, archive, dst, c.font, task.Progress, warnings)
 	case request.XLSX:
@@ -151,6 +178,8 @@ func identify(ctx context.Context, src io.ReaderAt, size int64, expected request
 			return request.XLSX, archive, nil, nil
 		case archive["[Content_Types].xml"] != nil && archive["ppt/presentation.xml"] != nil:
 			return request.PPTX, archive, nil, nil
+		case archive["OFD.xml"] != nil:
+			return request.OFD, archive, nil, nil
 		case archive["mimetype"] != nil:
 			mime, err := readFile(ctx, archive["mimetype"], 128)
 			if err != nil {
@@ -177,8 +206,16 @@ func identify(ctx context.Context, src io.ReaderAt, size int64, expected request
 		}
 		return "", nil, nil, failure.UnsupportedFormat
 	}
-	if bytes.HasPrefix(head, []byte("%PDF-")) || bytes.HasPrefix(head, []byte("%!PS")) ||
-		bytes.HasPrefix(head, []byte{0xd0, 0xcf, 0x11, 0xe0}) {
+	if bytes.HasPrefix(head, []byte{0xd0, 0xcf, 0x11, 0xe0}) {
+		kind, err := identifyOffice(io.NewSectionReader(src, 0, size))
+		return kind, nil, nil, err
+	}
+	// Excel 2–4 worksheets can start with a raw BIFF BOF record.
+	if len(head) == 8 && head[0] == 9 && (head[1] == 0 || head[1] == 2 || head[1] == 4) &&
+		head[2] >= 4 && head[2] <= 16 && head[3] == 0 {
+		return request.XLS, nil, nil, nil
+	}
+	if bytes.HasPrefix(head, []byte("%PDF-")) || bytes.HasPrefix(head, []byte("%!PS")) {
 		return "", nil, nil, failure.UnsupportedFormat
 	}
 	if size > maxText {
@@ -216,6 +253,28 @@ func identify(ctx context.Context, src io.ReaderAt, size int64, expected request
 	default:
 		return request.TXT, nil, data, nil
 	}
+}
+
+// Only inspect root streams so embedded Office documents cannot change the type.
+func identifyOffice(src io.ReaderAt) (request.DocumentKind, error) {
+	compound, err := mscfb.New(src)
+	if err != nil {
+		return "", failure.InvalidDocument
+	}
+	for _, file := range compound.File {
+		if len(file.Path) != 0 || file.FileInfo().IsDir() {
+			continue
+		}
+		switch strings.ToLower(file.Name) {
+		case "worddocument":
+			return request.DOC, nil
+		case "workbook", "book":
+			return request.XLS, nil
+		case "powerpoint document", "pp40":
+			return request.PPT, nil
+		}
+	}
+	return "", failure.UnsupportedFormat
 }
 
 func checkedArchive(src io.ReaderAt, size int64) (map[string]*zip.File, error) {

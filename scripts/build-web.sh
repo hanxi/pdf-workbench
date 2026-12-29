@@ -26,14 +26,14 @@ packages=("$stage"/nsgo/*-web)
 
 export GOOS=js GOARCH=wasm
 go build -trimpath -buildvcs=false -ldflags='-s -w' -o "$stage/engine.wasm" ./cmd/pdf-worker
-go build -tags conversion -trimpath -buildvcs=false -ldflags='-s -w' -o "$stage/conversion.wasm" ./cmd/pdf-worker
+go build -tags conversion,minimal_fonts -trimpath -buildvcs=false -ldflags='-s -w' -o "$stage/conversion.wasm" ./cmd/pdf-worker
 go build -trimpath -buildvcs=false -ldflags='-s -w' -o "$stage/preview.wasm" ./cmd/pdf-preview
 pdfium=$(go list -m -f '{{.Dir}}' github.com/klippa-app/go-pdfium)
 cp "$pdfium/internal/pdfium_wasm/pdfium.wasm" "$stage/pdfium.wasm"
 format='{{with .Module}}{{if not .Main}}{{.Path}}{{"\t"}}{{.Dir}}{{end}}{{end}}'
 {
   go list -deps -f "$format" ./cmd/pdf-worker ./cmd/pdf-preview
-  go list -tags conversion -deps -f "$format" ./cmd/pdf-worker
+  go list -tags conversion,minimal_fonts -deps -f "$format" ./cmd/pdf-worker
 } | sort -u > "$stage/engine-modules"
 
 python3 scripts/pack-web.py "${packages[0]}" "$stage" "$output"
